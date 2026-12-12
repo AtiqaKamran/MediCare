@@ -1,37 +1,49 @@
-# MediCare
-
-**MediCare — Your Digital Healthcare Companion**
+# MediCare — Your Digital Healthcare Companion
 
 **Live application:** https://medi-care-one-sable.vercel.app
 
-MediCare is a healthcare web application designed to make essential healthcare information and services more accessible through a simple, user-friendly interface. It helps users explore health information, check symptoms, find doctors, and manage their profile.
+MediCare is a bilingual healthcare web application that brings everyday health tools and care-discovery features together in one place. Users can create an account, manage their health information, explore health resources, and access healthcare-related services from a responsive web interface.
 
 ## Features
 
-- **Welcome Page:** A welcoming entry point to the application.
-- **User Authentication:** Login and signup interfaces for users.
-- **Dashboard:** A central place to access healthcare features.
-- **Symptom Checker:** Select and search symptoms to explore general health information, possible conditions, self-care suggestions, and medicine safety considerations.
-- **Doctor Finder:** Explore the doctor-finding feature to help users locate healthcare professionals.
-- **Patient Profile:** View and manage patient profile information.
-- **Bilingual Interface:** English and Urdu language support.
-- **Responsive Design:** A clean interface designed to work across different screen sizes.
-- **Reusable Components:** Organized React components and utility functions for maintainable code.
+### Account and Personal Health
+- **Welcome, Login and Sign Up:** User onboarding and account authentication.
+- **Patient Profile:** Manage personal profile and relevant health details.
+- **Dashboard:** Central access to MediCare tools, account information, recent activity and notifications.
+- **Language Support:** English and Urdu interface options.
+- **Theme Settings:** Light and dark appearance options.
 
-## Technologies Used
+### Health Tools
+- **AI Doctor Chatbot:** Ask general health questions and receive easy-to-understand information.
+- **Symptom Checker:** Explore general information about symptoms and possible next steps.
+- **AI Health Report Scanner:** Upload a lab report and request an explanation of its readings in accessible language.
+- **My Medical Records:** Organize and access uploaded health documents, including lab reports, prescriptions, imaging and other medical records.
+- **Medical History:** Review saved health-related information and history.
+- **Medicine Reminder:** Create and manage medicine reminders.
 
-- **React.js** — Building the user interface.
-- **Vite** — Development server and build tool.
-- **JavaScript** — Application logic and interactivity.
-- **Tailwind CSS** — Styling and responsive layouts.
-- **React Router** — Page navigation, if configured in the project.
-- **Lucide React** — Icons.
-- **React Context API** — Managing shared application state and language preferences.
-- **Browser Storage** — Storing supported application data locally.
+### Healthcare Discovery and Support
+- **Doctor Finder:** Find doctors using available search and location filters.
+- **Blood Donor Finder:** Search for consenting donor listings and register as a donor.
+- **Ambulance & Emergency:** Access emergency and ambulance-related information.
+- **Lab & Test Finder:** Explore laboratories and available test or home sample collection information.
 
-## Getting Started
+### Notifications
+- **In-app Notifications:** View account and application notifications from the dashboard.
+- **Reminder Notifications:** View medicine reminder alerts supported by the application.
 
-Install Node.js and Git, then clone and run the project:
+## Technology
+
+- React and Vite
+- JavaScript
+- Tailwind CSS
+- React Router
+- Supabase Authentication, PostgreSQL database and Storage
+- Supabase Edge Functions for supported server-side integrations
+- Lucide React icons
+
+## Run Locally
+
+Requirements: Node.js and Git.
 
 ```bash
 git clone https://github.com/AtiqaKamran/MediCare.git
@@ -40,29 +52,19 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown in your terminal, usually http://localhost:5173.
-
-To create a production build:
+Create a production build:
 
 ```bash
 npm run build
 ```
 
-## Language Support
+Configure the required Supabase project URL and publishable key in the local environment before running the application. Server-side integrations may also require their respective secrets to be configured in Supabase Edge Function secrets.
 
-MediCare includes English and Urdu language support. Shared language state and translation labels are managed through the application's language context.
+## Privacy and Medical Disclaimer
 
-## Project Objectives
+MediCare features that handle personal health information require users to sign in. Access to private health records depends on the application's authenticated database and storage policies. Donor contact information should only be shared by people who have explicitly consented to be listed.
 
-- Make general healthcare information easier to explore.
-- Provide an interactive symptom-checking interface.
-- Improve access to doctor-finding features.
-- Offer a user-friendly patient profile experience.
-- Support users through an accessible, bilingual interface.
-
-## Medical Disclaimer
-
-MediCare is intended for general informational and educational purposes only. Its symptom-checking feature does not provide a medical diagnosis and should not replace professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional regarding medical concerns. Seek urgent medical care for emergencies.
+MediCare provides general informational support and is not a substitute for a qualified healthcare professional, medical diagnosis, or emergency services. Always consult a qualified clinician about medical concerns. For an emergency, contact local emergency services.
 
 ## Author
 
