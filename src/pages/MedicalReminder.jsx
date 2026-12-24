@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import FeatureNavbar from "../components/FeatureNavbar";
 import {
   ArrowLeft, Bell, BellRing, Clock3, Pill, Plus, Trash2,
-  Pencil, X, Utensils, CalendarDays, Info
+  Pencil, X, Utensils, CalendarDays
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { supabase } from "../lib/supabase";
@@ -23,7 +23,7 @@ const TEXT = {
     noItemsText: "Add a medicine and choose the time that suits your routine.",
     notification: "Enable notifications", enabled: "Notifications enabled",
     blocked: "Notifications are blocked in your browser settings.",
-    permission: "Allow browser notifications so MediCare can alert you while this website is open.",
+    permission: "Allow notifications to receive medicine reminders.",
     today: "Today's reminders", upcoming: "Your schedule",
     delete: "Delete", taken: "Taken today", markTaken: "Mark as taken",
     days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -31,7 +31,6 @@ const TEXT = {
     reminder: "Reminder", due: "It's time to take",
     note: "Optional notes", emptyName: "Please enter the medicine name.",
     emptyTime: "Please select a reminder time.",
-    browserOnly: "Browser notifications work on HTTPS or localhost. Keep MediCare open to receive scheduled alerts.",
     permissionDenied: "Notifications are not allowed. Please enable them in your browser site settings.",
     saved: "Reminder saved.", removed: "Reminder deleted.",
     daily: "Daily", repeatDays: "Repeat on",
@@ -47,7 +46,7 @@ const TEXT = {
     noItemsText: "دوا شامل کریں اور اپنے معمول کے مطابق وقت مقرر کریں۔",
     notification: "اطلاعات فعال کریں", enabled: "اطلاعات فعال ہیں",
     blocked: "آپ کے براؤزر کی ترتیبات میں اطلاعات بند ہیں۔",
-    permission: "ویب سائٹ کھلی ہونے پر اطلاع حاصل کرنے کے لیے براؤزر کی اطلاعات کی اجازت دیں۔",
+    permission: "ادویات کی یاددہانیاں حاصل کرنے کے لیے اطلاعات کی اجازت دیں۔",
     today: "آج کی یاددہانیاں", upcoming: "آپ کا شیڈول",
     delete: "حذف کریں", taken: "آج دوا لے لی", markTaken: "دوا لینے کی تصدیق کریں",
     days: ["اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"],
@@ -55,7 +54,6 @@ const TEXT = {
     reminder: "یاددہانی", due: "دوا لینے کا وقت ہو گیا ہے",
     note: "اضافی نوٹ (اختیاری)", emptyName: "براہِ کرم دوا کا نام درج کریں۔",
     emptyTime: "براہِ کرم یاددہانی کا وقت منتخب کریں۔",
-    browserOnly: "براؤزر کی اطلاعات HTTPS یا localhost پر کام کرتی ہیں۔ مقررہ وقت پر اطلاع کے لیے MediCare کھلا رکھیں۔",
     permissionDenied: "اطلاعات کی اجازت نہیں ہے۔ براہِ کرم براؤزر کی سائٹ سیٹنگز میں انہیں فعال کریں۔",
     saved: "یاددہانی محفوظ ہو گئی۔", removed: "یاددہانی حذف ہو گئی۔",
     daily: "روزانہ", repeatDays: "ان دنوں میں دہرائیں",
@@ -325,11 +323,6 @@ export default function MedicalReminder() {
             </button>
           )}
         </section>
-
-        <div className="mb-6 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/80 p-4 text-xs leading-5 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
-          <Info size={17} className="mt-0.5 shrink-0" />
-          <span>{t.browserOnly}</span>
-        </div>
 
         {notifications.length > 0 && (
           <div role="status" className="mb-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-100">
