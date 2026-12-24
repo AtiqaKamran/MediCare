@@ -73,6 +73,7 @@ export default function MedicalReminder() {
   const { user } = useAuth();
   const t = TEXT[language === "ur" ? "ur" : "en"];
   const [reminders, setReminders] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -118,33 +119,41 @@ export default function MedicalReminder() {
     return () => { active = false; };
   }, [user?.id]);
 
-  const notifyDueReminders = useCallback(() => {
-    const now = new Date();
-    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const today = getTodayKey();
-    setReminders((current) => {
-      let changed = false;
-      const next = current.map((item) => {
-        const dayAllowed = item.repeat === "daily" || (item.days || []).includes(now.getDay());
-        if (!dayAllowed || item.time !== currentTime || item.lastNotifiedDate === today) return item;
-        changed = true;
-        if ("Notification" in window && Notification.permission === "granted") {
-          const mealText = item.meal === "before" ? t.before : item.meal === "after" ? t.after : item.meal === "with" ? t.with : item.meal === "anytime" ? t.anytime : t.custom;
-          const notification = new Notification(`${t.due}: ${item.name}`, {
-            body: `${item.dose ? `${item.dose}. ` : ""}${mealText}`,
-            tag: `medicare-${item.id}-${today}`,
-            icon: "/favicon.svg",
+  const notifyDueReminders = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const now = new Date();
+      const { data, error } = await supabase.from("notifications")
+        .select("id,title,message,created_at,read_at")
+        .eq("user_id", user.id)
+        .eq("type", "medicine_reminder")
+        .gte("created_at", new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      const latest = data || [];
+      setNotifications((previous) => {
+        const known = new Set(previous.map((item) => item.id));
+        const fresh = latest.filter((item) => !known.has(item.id));
+        if (fresh.length && "Notification" in window && Notification.permission === "granted") {
+          fresh.forEach((item) => {
+            if (document.visibilityState === "visible") {
+              // Use a system notification only when the browser tab is not active.
+              return;
+            }
+            try {
+              new Notification(item.title, { body: item.message, tag: item.id, icon: "/favicon.svg" });
+            } catch (notificationError) {
+              console.warn("Browser notification could not be shown:", notificationError);
+            }
           });
-          notification.onclick = () => {
-            window.focus();
-            notification.close();
-          };
         }
-        return { ...item, lastNotifiedDate: today };
+        return latest;
       });
-      return changed ? next : current;
-    });
-  }, [t]);
+    } catch (error) {
+      console.warn("Medicine reminder notifications could not be refreshed:", error.message);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
     notifyDueReminders();
@@ -166,6 +175,14 @@ export default function MedicalReminder() {
     }
     const result = await Notification.requestPermission();
     setPermission(result);
+    if (result === "granted" && "serviceWorker" in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.register("/sw.js");
+        await registration.update();
+      } catch (error) {
+        console.warn("Notification worker registration failed:", error);
+      }
+    }
   }
 
   function openNewForm() {
