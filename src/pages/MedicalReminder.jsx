@@ -132,28 +132,22 @@ export default function MedicalReminder() {
         .limit(20);
       if (error) throw error;
       const latest = data || [];
-      setNotifications((previous) => {
-        const known = new Set(previous.map((item) => item.id));
-        const fresh = latest.filter((item) => !known.has(item.id));
-        if (fresh.length && "Notification" in window && Notification.permission === "granted") {
-          fresh.forEach((item) => {
-            if (document.visibilityState === "visible") {
-              // Use a system notification only when the browser tab is not active.
-              return;
-            }
-            try {
-              new Notification(item.title, { body: item.message, tag: item.id, icon: "/favicon.svg" });
-            } catch (notificationError) {
-              console.warn("Browser notification could not be shown:", notificationError);
-            }
-          });
-        }
-        return latest;
-      });
+      const known = new Set(notifications.map((item) => item.id));
+      const fresh = latest.filter((item) => !known.has(item.id));
+      if (fresh.length && document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
+        fresh.forEach((item) => {
+          try {
+            new Notification(item.title, { body: item.message, tag: item.id, icon: "/favicon.svg" });
+          } catch (notificationError) {
+            console.warn("Browser notification could not be shown:", notificationError);
+          }
+        });
+      }
+      setNotifications(latest);
     } catch (error) {
       console.warn("Medicine reminder notifications could not be refreshed:", error.message);
     }
-  }, [user?.id]);
+  }, [user?.id, notifications]);
 
   useEffect(() => {
     notifyDueReminders();
@@ -329,6 +323,13 @@ export default function MedicalReminder() {
           <Info size={17} className="mt-0.5 shrink-0" />
           <span>{t.browserOnly}</span>
         </div>
+
+        {notifications.length > 0 && (
+          <div role="status" className="mb-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-100">
+            <p className="font-bold">{notifications[0].title}</p>
+            <p className="mt-1">{notifications[0].message}</p>
+          </div>
+        )}
 
         {message && <div role="status" className="mb-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">{message}</div>}
 
