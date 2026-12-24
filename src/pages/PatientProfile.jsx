@@ -22,6 +22,7 @@ import {
 import { supabase } from "../lib/supabase";
 import { useTheme } from "../context/ThemeContext";
 import { useLanguage } from "../context/LanguageContext";
+import { recordActivity } from "../utils/activity";
 
 const LAHORE_AREAS = [
   "Bahria Town",
@@ -559,6 +560,11 @@ export default function PatientProfile() {
           .single();
 
       if (saveError) throw saveError;
+      void recordActivity(
+        authUser.id,
+        isFirstSave ? "profile_completed" : "profile_updated",
+        activityTitle
+      );
 
       const updatedProfile = {
         ...existingProfile,
