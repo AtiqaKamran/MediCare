@@ -1,5 +1,5 @@
 import {Pill,} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -50,6 +50,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(getCurrentUser());
   const [showSettings, setShowSettings] = useState(false);
+  const settingsRef = useRef(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -57,6 +58,24 @@ export default function Dashboard() {
 
   const { darkMode, toggleTheme } = useTheme();
   const { language, setLanguage, t, isUrdu } = useLanguage();
+
+  useEffect(() => {
+    if (!showSettings) return;
+    function handleOutsideClick(event) {
+      if (settingsRef.current && !settingsRef.current.contains(event.target)) {
+        setShowSettings(false);
+      }
+    }
+    function handleEscape(event) {
+      if (event.key === "Escape") setShowSettings(false);
+    }
+    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [showSettings]);
 
  useEffect(() => {
   let active = true;
@@ -258,7 +277,7 @@ export default function Dashboard() {
                 )}
               </div>
               {/* Settings */}
-              <div className="relative">
+              <div className="relative" ref={settingsRef}>
                 <button
                   onClick={() => setShowSettings(!showSettings)}
                   className={`w-10 h-10 rounded-xl border flex items-center justify-center transition ${
