@@ -7,10 +7,6 @@ import { useLanguage } from "../context/LanguageContext";
 
 export default function DoctorChatbot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [dockPosition, setDockPosition] = useState(null);
-  const dragRef = useRef(null);
-  const dockRef = useRef(null);
-  const draggedRef = useRef(false);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
@@ -86,48 +82,9 @@ export default function DoctorChatbot() {
     }
   }
 
-  function handleDragStart(event) {
-    if (event.target.closest("[data-no-drag]")) return;
-    const rect = dockRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    draggedRef.current = false;
-    dragRef.current = {
-      offsetX: event.clientX - rect.left,
-      offsetY: event.clientY - rect.top,
-      startX: event.clientX,
-      startY: event.clientY,
-      pointerId: event.pointerId,
-    };
-    // Do not capture the pointer on the outer dock: doing so retargets taps away from the mini-doctor button.
-  }
-
-  function handleDragMove(event) {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 5) {
-      draggedRef.current = true;
-    }
-    if (!draggedRef.current) return;
-    const rect = dockRef.current?.getBoundingClientRect();
-    const width = rect?.width || (isOpen ? Math.min(390, window.innerWidth - 24) : 88);
-    const height = rect?.height || (isOpen ? Math.min(620, window.innerHeight - 28) : 112);
-    const left = Math.max(8, Math.min(window.innerWidth - width - 8, event.clientX - drag.offsetX));
-    const top = Math.max(8, Math.min(window.innerHeight - height - 8, event.clientY - drag.offsetY));
-    setDockPosition({ left, top });
-  }
-
-  function handleDragEnd(event) {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-
-    if (draggedRef.current) {
-      window.setTimeout(() => { draggedRef.current = false; }, 0);
-    }
-  }
-
-  async function openChat() {
+  function openChat() {
+    // Reopening the assistant keeps the current conversation instead of creating a blank one.
     setIsOpen(true);
-    if (user?.id) await startNewChat();
   }
 
   async function send(event) {
@@ -184,7 +141,7 @@ export default function DoctorChatbot() {
     }
   }
 
-  return <div ref={dockRef} onPointerDown={handleDragStart} onPointerMove={handleDragMove} onPointerUp={handleDragEnd} onPointerCancel={handleDragEnd} style={dockPosition ? { position: "fixed", left: dockPosition.left, top: dockPosition.top, right: "auto", bottom: "auto", zIndex: 9999 } : undefined} className={dockPosition ? "touch-none" : "fixed bottom-4 right-3 z-[9999] touch-none sm:bottom-6 sm:right-6"}>
+  return <div className="fixed bottom-4 right-3 z-[9999] sm:bottom-6 sm:right-6">
     {!isOpen ? <button onClick={openChat} aria-label="Open MediCare Mini Doctor"
       className="group relative flex flex-col items-center touch-manipulation select-none animate-[medicare-float_3s_ease-in-out_infinite]">
       <span className="mb-2 rounded-full bg-teal-700 px-3 py-1 text-xs font-semibold text-white opacity-100 shadow-lg transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
@@ -203,7 +160,7 @@ export default function DoctorChatbot() {
       </div>
       <span className="mt-2 text-[10px] font-bold text-teal-700 dark:text-teal-300 sm:text-xs">AI Doctor</span>
     </button> : <section className="flex h-[min(620px,calc(100dvh-28px))] w-[min(390px,calc(100vw-24px))] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" dir={isUrdu ? "rtl" : "ltr"}>
-      <header className="flex cursor-grab touch-none items-center justify-between bg-gradient-to-r from-teal-800 to-teal-600 p-3 text-white active:cursor-grabbing sm:p-4">
+      <header className="flex items-center justify-between bg-gradient-to-r from-teal-800 to-teal-600 p-3 text-white sm:p-4">
         <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><HeartPulse size={23}/></div>
           <div><h3 className="font-bold">MediCare AI Doctor</h3><p className="text-xs text-teal-100">{isUrdu ? "آپ کا صحت معلومات معاون" : "Your personal health assistant"}</p></div>
         </div>
