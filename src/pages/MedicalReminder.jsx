@@ -8,6 +8,7 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
+import { recordActivity } from "../utils/activity";
 
 
 const TEXT = {
@@ -227,6 +228,7 @@ export default function MedicalReminder() {
         repeat: recurrence.type === "weekly" ? "selected" : "daily",
         days: recurrence.days || [0,1,2,3,4,5,6], lastNotifiedDate: "",
       };
+      void recordActivity(user.id, editingId ? "reminder_updated" : "reminder_created", editingId ? "Medicine reminder updated" : "Medicine reminder created", item.name, { reminder_id: item.id });
       setReminders((current) => editingId ? current.map((r) => r.id === editingId ? item : r) : [...current, item]);
       setShowForm(false);
       setEditingId(null);
@@ -241,6 +243,7 @@ export default function MedicalReminder() {
     try {
       const { error } = await supabase.from("reminders").update({ status: "cancelled" }).eq("id", id).eq("user_id", user?.id);
       if (error) throw error;
+      void recordActivity(user.id, "reminder_deleted", "Medicine reminder deleted", null, { reminder_id: id });
       setReminders((current) => current.filter((item) => item.id !== id));
       setMessage(t.removed);
       window.setTimeout(() => setMessage(""), 3000);
