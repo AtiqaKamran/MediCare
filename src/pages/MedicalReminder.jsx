@@ -132,7 +132,10 @@ export default function MedicalReminder() {
         .limit(20);
       if (error) throw error;
       const latest = data || [];
-      const known = new Set(notifications.map((item) => item.id));
+      const storageKey = `medicare_seen_reminder_notifications_${user.id}`;
+      let seenIds = [];
+      try { seenIds = JSON.parse(localStorage.getItem(storageKey) || "[]"); } catch { seenIds = []; }
+      const known = new Set(seenIds);
       const fresh = latest.filter((item) => !known.has(item.id));
       if (fresh.length && document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
         fresh.forEach((item) => {
@@ -143,7 +146,11 @@ export default function MedicalReminder() {
           }
         });
       }
-      setNotifications(latest);
+      try { localStorage.setItem(storageKey, JSON.stringify([...seenIds, ...fresh.map((item) => item.id)].slice(-100))); } catch {}
+      setNotifications((previous) => {
+        if (previous.length === latest.length && previous.every((item, index) => item.id === latest[index]?.id)) return previous;
+        return latest;
+      });
     } catch (error) {
       console.warn("Medicine reminder notifications could not be refreshed:", error.message);
     }
