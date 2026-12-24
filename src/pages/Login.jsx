@@ -7,6 +7,7 @@ import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
+import { recordActivity } from "../utils/activity";
 import { supabase } from "../lib/supabase";
 import {
   findUserById,
@@ -72,6 +73,10 @@ export default function Login() {
       createUser(user);
       setCurrentUser(user);
       navigate("/dashboard", { replace: true });
+      // Record a genuine password sign-in; session restoration does not create duplicates.
+      void supabase.functions.invoke("login-alert").then(({ error }) => {
+        if (error) console.warn("Login activity alert could not be recorded:", error.message);
+      });
 
       // Best-effort profile refresh after navigation; RLS or network errors
       // must not leave the authenticated user on a blank/login screen.
